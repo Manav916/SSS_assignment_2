@@ -110,7 +110,9 @@ for case in cases:
         continue
     answer = response.choices[0].message.content
     seconds = round(time.time() - start_time, 1)
-    tokens = {"input": response.usage.prompt_tokens, "output": response.usage.completion_tokens}
+    usage = response.usage
+    tokens = {"input": usage.prompt_tokens, "cached": (usage.prompt_tokens_details.cached_tokens or 0) if usage.prompt_tokens_details else 0,
+              "output": usage.completion_tokens, "reasoning": (usage.completion_tokens_details.reasoning_tokens or 0) if usage.completion_tokens_details else 0}
 
     #parsing the response to extract function level patches
     parsed_output = parse_answer(answer)

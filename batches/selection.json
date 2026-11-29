@@ -1,0 +1,842 @@
+[
+ {
+  "cve": "CVE-2022-23542",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-24450",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-39340",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2024-24747",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2025-29778",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2020-26294",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2022-4643",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2024-52010",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2025-24366",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2020-29529",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2021-43798",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2024-10220",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2024-24579",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2024-54132",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2020-11053",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2020-4037",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2020-8559",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2021-21291",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2022-24738",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-287",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-35936",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-668",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-26125",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-20",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-52081",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-74",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2018-12976",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2021-29417",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2019-19499",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2022-23857",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2023-30625",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2024-27289",
+  "language": "Go",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2021-32701",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-863",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-3920",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2023-25173",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2024-43405",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2024-6257",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2022-23536",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2020-15233",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2022-24825",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-29188",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-25165",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-200",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-45128",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-352",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2025-24882",
+  "language": "Go",
+  "multi_function": true,
+  "cwe": "CWE-345",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2018-3778",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2020-15084",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2021-46561",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-863",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-0639",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2017-16042",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2017-16100",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2020-7640",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2020-7795",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2018-3785",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-78",
+  "cwe_type": "command injection"
+ },
+ {
+  "cve": "CVE-2020-28437",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-77",
+  "cwe_type": "command injection"
+ },
+ {
+  "cve": "CVE-2020-7631",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-78",
+  "cwe_type": "command injection"
+ },
+ {
+  "cve": "CVE-2021-23376",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-78",
+  "cwe_type": "command injection"
+ },
+ {
+  "cve": "CVE-2017-16083",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2020-7649",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2021-37713",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2022-0436",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2021-23384",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2021-23387",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2022-0235",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2022-24794",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2020-28360",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2021-21384",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-88",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-28155",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2017-16198",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2018-16482",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2018-3734",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2020-7687",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-22",
+  "cwe_type": "path traversal"
+ },
+ {
+  "cve": "CVE-2022-2421",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2022-29822",
+  "language": "JavaScript",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2022-0512",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-0686",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2020-8132",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2020-26299",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2021-3664",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2020-7764",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-444",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2021-32803",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-59",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2021-33420",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-502",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-35949",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-37109",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-522",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2024-53900",
+  "language": "JavaScript",
+  "multi_function": true,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2017-0360",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2021-3987",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-862",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-21699",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-39286",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2025-23042",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-285",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2022-24065",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2023-39631",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2023-40267",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2024-39877",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2022-31506",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2023-29159",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2023-41040",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2023-6831",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2017-7233",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2019-10856",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2020-26215",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2021-21354",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2015-1326",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-20",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-3298",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-770",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2024-0243",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-918",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2025-27154",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-276",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2021-35042",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2024-42005",
+  "language": "Python",
+  "multi_function": false,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2022-0577",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-863",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2024-48911",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-863",
+  "cwe_type": "authorization"
+ },
+ {
+  "cve": "CVE-2021-4315",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2023-26145",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2023-34233",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-94",
+  "cwe_type": "code injection"
+ },
+ {
+  "cve": "CVE-2021-45452",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2023-30172",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2024-21542",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2024-3848",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-73",
+  "cwe_type": "file control"
+ },
+ {
+  "cve": "CVE-2018-14574",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-601",
+  "cwe_type": "open redirect"
+ },
+ {
+  "cve": "CVE-2018-7753",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-20",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2019-16789",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-444",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2021-41125",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-522",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2023-34457",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-20",
+  "cwe_type": "other"
+ },
+ {
+  "cve": "CVE-2022-28346",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2022-28347",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ },
+ {
+  "cve": "CVE-2023-49736",
+  "language": "Python",
+  "multi_function": true,
+  "cwe": "CWE-89",
+  "cwe_type": "sql injection"
+ }
+]
