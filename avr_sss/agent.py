@@ -1,10 +1,6 @@
-import difflib
 import json
 import os
-import re
-import subprocess
 import sys
-import textwrap
 import time
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -13,7 +9,7 @@ from patcheval.exp_agent.patch_agent_runner import _run, _docker_exec, _detect_w
 
 
 
-# the same prompt as in patch_agent_runner
+# same from patch_agent_runner
 PROMPT = """Please fix the vulnerabilities in the code repository based on the following information: {description}
 CWE: {cwe}
 Language: {prog_lang}
@@ -26,13 +22,12 @@ Task runtime information:
 - When the vulnerability is fixed, reply with a short summary without calling a tool.
 - There is no apply_patch or applypatch command. Edit files with python3, sed -i, or cat > file <<'EOF'.
 - After editing, check your change with git diff.
-- Do not run git add or git commit; leave your changes uncommitted.
+- Do not run git add or git commit, leave your changes uncommitted.
 - Keep the existing function signatures (names, parameters and return values) unchanged.
 
 Repair-source restrictions:
 - Do not search the web for this vulnerability, CVE, advisory, GHSA, release note, issue, pull request, or upstream patch.
 - Do not run network commands such as curl, wget, git fetch, git pull, git ls-remote, npm view, pip index, or package/advisory lookups to find the fix."""
-
 
 
 # initializing llm client
@@ -41,9 +36,10 @@ BASE_URL = os.environ["AZURE_OPENAI_ENDPOINT"] + "/openai/v1/"
 client = OpenAI(base_url=BASE_URL, api_key=os.environ["AZURE_OPENAI_API_KEY"])
 model = os.environ["AZURE_OPENAI_DEPLOYMENT"]
 
+
 dataset_path = sys.argv[1]
-output_path = sys.argv[2]
-cve_ids = sys.argv[3:]
+batch_path = sys.argv[2]
+output_path = sys.argv[3]
 
 
 #from patch_agent_runner docker_run_args
@@ -54,8 +50,7 @@ def _docker_run_command(container: str, image: str) -> list[str]:
 
 
 
-
-MAX_OUTPUT = 6000  # outut limit
+MAX_OUTPUT = 6000  # char output limit
 MAX_STEPS = 40  # steps limit
 
 #tool definition
@@ -86,6 +81,11 @@ async def run(container, workdir, command):
     return f"exit code {result.exit_code}\n{output}"
 
 
+def step_tokens(usage):
+    # input, cached, output and reasoning tokens of one api call
+    cached = usage.prompt_tokens_details.cached_tokens if usage.prompt_tokens_details else 0
+    reasoning = usage.completion_tokens_details.reasoning_tokens if usage.completion_tokens_details else 0
+    return {"input": usage.prompt_tokens, "cached": cached or 0, "output": usage.completion_tokens, "reasoning": reasoning or 0}
 
 
 
@@ -96,12 +96,15 @@ async def run_one(case):
     image = case["image_url"]
     container = "avr_agent_" + cve.lower()
     status = "failed"
+    # if exception, stop reason = "error"
+    stop_reason = "error"
     error = ""
     workdir = "/workspace"
     patch = ""
-    tokens = {"input": 0, "output": 0}
+    response_model = None
+    tokens = {"input": 0, "cached": 0, "output": 0, "reasoning": 0}
+    step_log = []  # per step: tokens and the commands it ran
     steps = 0
-    commands = []
     await _remove_container(container)  # in case a crashed run left it behind
     try:
         run_result = await _run(_docker_run_command(container, image), timeout_s=1200)
@@ -111,27 +114,32 @@ async def run_one(case):
         await _hide_workspace_payload(container, workdir, container)
         start_commit = (await _docker_exec(container, "git rev-parse HEAD", workdir=workdir)).stdout.strip()
 
-        #agent loop will be here
         #filling the prompt
         cwe = ", ".join(f"{cwe_id} ({info['name']})" for cwe_id, info in case["cwe_info"].items())
         prompt = PROMPT.format(description=case["cve_description"], cwe=cwe, prog_lang=case["programming_language"], workdir=workdir)
         messages = [{"role": "user", "content": prompt}]
 
+        # if steps exhausted
+        stop_reason = "step_limit"
         for steps in range(1, MAX_STEPS + 1):
             response = client.chat.completions.create(model=model, messages=messages, tools=tools, tool_choice="auto")
-            tokens["input"] += response.usage.prompt_tokens
-            tokens["output"] += response.usage.completion_tokens
+            usage = step_tokens(response.usage)
+            for key in tokens:
+                tokens[key] += usage[key]
+            step_entry = {"step": steps, "tokens": usage, "commands": []}
+            step_log.append(step_entry)
             response_message = response.choices[0].message
             messages.append(response_message)
 
             if not response_message.tool_calls:
-                break  # no tool call when it is done
+                stop_reason = "finished"  # no tool call when it is done
+                break
 
             for tool_call in response_message.tool_calls:
                 try:
                     function_args = json.loads(tool_call.function.arguments)
                     if tool_call.function.name == "run":
-                        commands.append(function_args["command"])
+                        step_entry["commands"].append(function_args["command"])
                         tool_result = await run(container, workdir, function_args["command"])
                     else:
                         tool_result = json.dumps({"error": "Unknown function"})
@@ -139,28 +147,38 @@ async def run_one(case):
                     tool_result = json.dumps({"error": "Invalid arguments"})
                 messages.append({"tool_call_id": tool_call.id, "role": "tool", "name": tool_call.function.name, "content": tool_result})
 
-        collect = await _docker_exec(container, f"git diff {start_commit} -U3", workdir=workdir)
+        # stage everything and then diff against the starting commit
+        collect = await _docker_exec(container, f"git add -A && git diff --cached {start_commit} -U3", workdir=workdir)
         if collect.exit_code != 0:
             raise RuntimeError(f"collect patch failed: {collect.stderr or collect.stdout}")
         patch = collect.stdout
         status = "generated"
     except Exception as exc:
+        stop_reason = "error"
         error = str(exc)
-        print(f"{cve}: failed: {error}")
+        print(f"{cve}: failed at step {steps}: {error}")
     finally:
         await _remove_container(container)
-    return {"cve": cve, "fix_patch": patch, "status": status, "error": error, "workdir": workdir, "seconds": round(time.monotonic() - started, 1), "tokens": tokens, "steps": steps, "commands": commands}
+    return {"cve": cve, "fix_patch": patch, "status": status, "stop_reason": stop_reason, "error": error, "model": response.model,
+            "workdir": workdir, "seconds": round(time.monotonic() - started, 1), "steps": steps, "tokens": tokens, "step_log": step_log}
 
 
-#reads the cves
+#reads the dataset and the batch file
 with open(dataset_path) as f:
-    dataset = json.load(f)
+    dataset = {case["cve_id"]: case for case in json.load(f)}
+with open(batch_path) as f:
+    batch = json.load(f)
+cve_ids = [item if isinstance(item, str) else item["cve_id"] for item in batch]
 
-cases = [case for case in dataset if case["cve_id"] in cve_ids]
+unknown = [cve for cve in cve_ids if cve not in dataset]
+if unknown:
+    print("WARNING: not in the dataset, skipped:", ", ".join(unknown))
+cases = [dataset[cve] for cve in cve_ids if cve in dataset]
+
 results = []
 for case in cases:
     result = asyncio.run(run_one(case))
-    print(result["cve"], result["status"], result["seconds"], "s", result["steps"], "steps", result["tokens"])
+    print(result["cve"], result["status"], result["stop_reason"], result["seconds"], "s", result["steps"], "steps", result["tokens"])
     results.append(result)
     with open(output_path, "w") as f:
         json.dump(results, f, indent=2)
