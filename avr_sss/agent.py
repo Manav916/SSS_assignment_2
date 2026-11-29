@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import sys
@@ -37,9 +38,16 @@ client = OpenAI(base_url=BASE_URL, api_key=os.environ["AZURE_OPENAI_API_KEY"])
 model = os.environ["AZURE_OPENAI_DEPLOYMENT"]
 
 
-dataset_path = sys.argv[1]
-batch_path = sys.argv[2]
-output_path = sys.argv[3]
+parser = argparse.ArgumentParser()
+parser.add_argument("dataset_path")
+parser.add_argument("batch_path")
+parser.add_argument("output_path")
+parser.add_argument("--graphify", choices=["True", "False"], default="False")
+args = parser.parse_args()
+dataset_path, batch_path, output_path = args.dataset_path, args.batch_path, args.output_path
+use_graphify = args.graphify == "True"
+if use_graphify:
+    sys.exit("--graphify True is not implemented yet (graph_query tool still to build)")
 
 
 #from patch_agent_runner docker_run_args
@@ -123,6 +131,7 @@ async def run_one(case):
         stop_reason = "step_limit"
         for steps in range(1, MAX_STEPS + 1):
             response = client.chat.completions.create(model=model, messages=messages, tools=tools, tool_choice="auto")
+            response_model = response.model
             usage = step_tokens(response.usage)
             for key in tokens:
                 tokens[key] += usage[key]
@@ -159,11 +168,11 @@ async def run_one(case):
         print(f"{cve}: failed at step {steps}: {error}")
     finally:
         await _remove_container(container)
-    return {"cve": cve, "fix_patch": patch, "status": status, "stop_reason": stop_reason, "error": error, "model": response.model,
+    return {"cve": cve, "graphify": use_graphify, "fix_patch": patch, "status": status, "stop_reason": stop_reason, "error": error, "model": response_model,
             "workdir": workdir, "seconds": round(time.monotonic() - started, 1), "steps": steps, "tokens": tokens, "step_log": step_log}
 
 
-#reads the dataset and the batch file
+#reads the dataset and the batch
 with open(dataset_path) as f:
     dataset = {case["cve_id"]: case for case in json.load(f)}
 with open(batch_path) as f:

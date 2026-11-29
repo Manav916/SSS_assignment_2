@@ -1,3 +1,4 @@
+import argparse
 import difflib
 import json
 import os
@@ -15,9 +16,16 @@ BASE_URL = os.environ["AZURE_OPENAI_ENDPOINT"] + "/openai/v1/"
 client = OpenAI(base_url=BASE_URL, api_key=os.environ["AZURE_OPENAI_API_KEY"])
 model = os.environ["AZURE_OPENAI_DEPLOYMENT"]
 
-dataset_path = sys.argv[1]
-output_path = sys.argv[2]
-cve_ids = sys.argv[3:]
+parser = argparse.ArgumentParser()
+parser.add_argument("dataset_path")
+parser.add_argument("batch_path")
+parser.add_argument("output_path")
+parser.add_argument("--graphify", choices=["True", "False"], default="False")
+args = parser.parse_args()
+dataset_path, batch_path, output_path = args.dataset_path, args.batch_path, args.output_path
+use_graphify = args.graphify == "True"
+if use_graphify:
+    sys.exit("--graphify True is not implemented yet (graph context still to build)")
 
 PROMPT = """Fix the vulnerability in this {prog_lang} code. It is spread over {count} function(s).
 CVE description: {description}
@@ -35,9 +43,16 @@ File: {path}
 {code}
 ```"""
 
-#reads the cves
+#reads the dataset and the batch file
 with open(dataset_path) as f:
-    dataset = json.load(f)
+    dataset = {case["cve_id"]: case for case in json.load(f)}
+with open(batch_path) as f:
+    batch = json.load(f)
+cve_ids = [item if isinstance(item, str) else item["cve_id"] for item in batch]
+
+unknown = [cve for cve in cve_ids if cve not in dataset]
+if unknown:
+    print("WARNING: not in the dataset, skipped:", ", ".join(unknown))
 
 
 def parse_answer(answer):
@@ -71,7 +86,7 @@ def read_file_from_container(case, path):
         return None
 
 
-cases = [case for case in dataset if case["cve_id"] in cve_ids]
+cases = [dataset[cve] for cve in cve_ids if cve in dataset]
 results = []
 for case in cases:
     warnings = []
@@ -89,7 +104,7 @@ for case in cases:
     except Exception as e:
         #save the cve with an empty patch and go to the next one
         print(case["cve_id"], "  WARNING: api call failed:", e)
-        results.append({"cve": case["cve_id"], "fix_patch": "", "seconds": round(time.time() - start_time, 1), "tokens": None, "num_functions": len(functions), "warnings": [f"api call failed: {e}"], "answer": None})
+        results.append({"cve": case["cve_id"], "graphify": use_graphify, "fix_patch": "", "seconds": round(time.time() - start_time, 1), "tokens": None, "num_functions": len(functions), "warnings": [f"api call failed: {e}"], "answer": None})
         with open(output_path, "w") as f:
             json.dump(results, f, indent=2)
         continue
@@ -149,7 +164,7 @@ for case in cases:
     print(case["cve_id"], seconds, "s", tokens, f"{len(parsed_output)}/{len(functions)} functions")
     for warning in warnings:
         print("  WARNING:", warning)
-    results.append({"cve": case["cve_id"], "fix_patch": patch, "seconds": seconds, "tokens": tokens, "num_functions": len(functions), "warnings": warnings, "answer": answer})
+    results.append({"cve": case["cve_id"], "graphify": use_graphify, "fix_patch": patch, "seconds": seconds, "tokens": tokens, "num_functions": len(functions), "warnings": warnings, "answer": answer})
 
     #writes the results after every cve
     with open(output_path, "w") as f:
