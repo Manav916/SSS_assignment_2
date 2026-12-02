@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import asyncio
 from patcheval.exp_agent.patch_agent_runner import _run, _docker_exec, _detect_workdir, _hide_workspace_payload, _remove_container
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_graphs import ensure_graph, graph_query
 
 
 
@@ -46,8 +48,9 @@ parser.add_argument("--graphify", choices=["True", "False"], default="False")
 args = parser.parse_args()
 dataset_path, batch_path, output_path = args.dataset_path, args.batch_path, args.output_path
 use_graphify = args.graphify == "True"
-if use_graphify:
-    sys.exit("--graphify True is not implemented yet (graph_query tool still to build)")
+
+# extra prompt for agent with graphify
+GRAPH_PROMPT = "\n- You also have a graph_query tool over a code graph of this repository (functions, their callers and callees)."
 
 
 #from patch_agent_runner docker_run_args
@@ -59,7 +62,7 @@ def _docker_run_command(container: str, image: str) -> list[str]:
 
 
 MAX_OUTPUT = 6000  # char output limit
-MAX_STEPS = 40  # steps limit
+MAX_STEPS = 100  # steps limit
 
 #tool definition
 tools = [
@@ -80,6 +83,26 @@ tools = [
         },
     }
 ]
+
+# defining graphify tool
+graph_tool = {
+    "type": "function",
+    "function": {
+        "name": "graph_query",
+        "description": "Query the code graph of the repository. mode 'explain': a function (name, path::name or node id) with its callers and callees. "
+                        "mode 'search': functions related to some words. If a name is ambiguous, the candidates are listed with their node ids.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["explain", "search"]},
+                "target": {"type": "string", "description": "the function name, path::name, node id, or search words"},
+            },
+            "required": ["mode", "target"],
+        },
+    },
+}
+if use_graphify:
+    tools.append(graph_tool)
 
 
 async def run(container, workdir, command):
@@ -113,8 +136,12 @@ async def run_one(case):
     tokens = {"input": 0, "cached": 0, "output": 0, "reasoning": 0}
     step_log = []  # per step: tokens and the commands it ran
     steps = 0
+    graph_build_seconds = 0.0
     await _remove_container(container)  # in case a crashed run left it behind
     try:
+        if use_graphify:
+            graph_json, graph_build_seconds = ensure_graph(case)
+            started = time.monotonic()
         run_result = await _run(_docker_run_command(container, image), timeout_s=1200)
         if run_result.exit_code != 0:
             raise RuntimeError(f"docker run failed: {run_result.stderr or run_result.stdout}")
@@ -125,6 +152,8 @@ async def run_one(case):
         #filling the prompt
         cwe = ", ".join(f"{cwe_id} ({info['name']})" for cwe_id, info in case["cwe_info"].items())
         prompt = PROMPT.format(description=case["cve_description"], cwe=cwe, prog_lang=case["programming_language"], workdir=workdir)
+        if use_graphify:
+            prompt = prompt.replace("\n\nRepair-source restrictions:", GRAPH_PROMPT + "\n\nRepair-source restrictions:") # put graph prompt before repair instruction
         messages = [{"role": "user", "content": prompt}]
 
         # if steps exhausted
@@ -135,7 +164,7 @@ async def run_one(case):
             usage = step_tokens(response.usage)
             for key in tokens:
                 tokens[key] += usage[key]
-            step_entry = {"step": steps, "tokens": usage, "commands": []}
+            step_entry = {"step": steps, "tokens": usage, "commands": [], "graph_queries": []}
             step_log.append(step_entry)
             response_message = response.choices[0].message
             messages.append(response_message)
@@ -150,6 +179,9 @@ async def run_one(case):
                     if tool_call.function.name == "run":
                         step_entry["commands"].append(function_args["command"])
                         tool_result = await run(container, workdir, function_args["command"])
+                    elif tool_call.function.name == "graph_query" and use_graphify:
+                        step_entry["graph_queries"].append(function_args)
+                        tool_result = graph_query(graph_json, function_args["mode"], function_args["target"])[:MAX_OUTPUT]
                     else:
                         tool_result = json.dumps({"error": "Unknown function"})
                 except (json.JSONDecodeError, KeyError):
@@ -169,7 +201,7 @@ async def run_one(case):
     finally:
         await _remove_container(container)
     return {"cve": cve, "graphify": use_graphify, "fix_patch": patch, "status": status, "stop_reason": stop_reason, "error": error, "model": response_model,
-            "workdir": workdir, "seconds": round(time.monotonic() - started, 1), "steps": steps, "tokens": tokens, "step_log": step_log}
+            "workdir": workdir, "seconds": round(time.monotonic() - started, 1), "graph_build_seconds": graph_build_seconds, "steps": steps, "tokens": tokens, "step_log": step_log}
 
 
 #reads the dataset and the batch

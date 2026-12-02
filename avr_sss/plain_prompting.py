@@ -9,6 +9,7 @@ import textwrap
 import time
 from dotenv import load_dotenv
 from openai import OpenAI
+from build_graphs import ensure_graph, graph_context
 
 # initializing llm client
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
@@ -24,8 +25,6 @@ parser.add_argument("--graphify", choices=["True", "False"], default="False")
 args = parser.parse_args()
 dataset_path, batch_path, output_path = args.dataset_path, args.batch_path, args.output_path
 use_graphify = args.graphify == "True"
-if use_graphify:
-    sys.exit("--graphify True is not implemented yet (graph context still to build)")
 
 PROMPT = """Fix the vulnerability in this {prog_lang} code. It is spread over {count} function(s).
 CVE description: {description}
@@ -33,7 +32,7 @@ CWE:
 {cwe}
 
 {functions}
-
+{graph}
 Only change these functions. Return every function listed above, fixed or unchanged, as a JSON object in this format:
 {{"functions": [{{"id": "<function id>", "patch": "<complete fixed function>"}}]}}"""
 
@@ -42,6 +41,11 @@ File: {path}
 ```
 {code}
 ```"""
+
+GRAPH = """
+Code graph of the repository (callers and callees of the functions above, from Graphify):
+{context}
+"""
 
 #reads the dataset and the batch file
 with open(dataset_path) as f:
@@ -92,10 +96,27 @@ for case in cases:
     warnings = []
     functions = case["vul_func"]
 
+    #graph context when graphify enabled
+    graph_text, graph_tokens, graph_build_seconds = "", 0, 0.0
+
+    if use_graphify:
+        try:
+            graph_json, graph_build_seconds = ensure_graph(case)
+            context, graph_tokens, graph_warnings = graph_context(case, graph_json)
+            warnings += graph_warnings
+            graph_text = GRAPH.format(context=context)
+        except Exception as e:
+            # if no graph, save the cve with an empty patch instead of running it without the graph
+            print(case["cve_id"], "  WARNING: graph build failed:", e)
+            results.append({"cve": case["cve_id"], "graphify": use_graphify, "fix_patch": "", "seconds": 0, "tokens": None, "num_functions": len(functions), "warnings": [f"graph build failed: {e}"], "answer": None})
+            with open(output_path, "w") as f:
+                json.dump(results, f, indent=2)
+            continue
+
     #fill the prompt
     cwe = "\n".join(f"- {cwe_id} ({info['name']}): {info['description']}" for cwe_id, info in case["cwe_info"].items())
     function_text = "\n\n".join(FUNCTION.format(id=fn["id"], path=fn["file_path"], code=fn["snippet"]) for fn in functions)
-    prompt = PROMPT.format(prog_lang=case["programming_language"], count=len(functions), description=case["cve_description"], cwe=cwe, functions=function_text)
+    prompt = PROMPT.format(prog_lang=case["programming_language"], count=len(functions), description=case["cve_description"], cwe=cwe, functions=function_text, graph=graph_text)
 
     #calling the model with json response
     start_time = time.time()
@@ -166,7 +187,7 @@ for case in cases:
     print(case["cve_id"], seconds, "s", tokens, f"{len(parsed_output)}/{len(functions)} functions")
     for warning in warnings:
         print("  WARNING:", warning)
-    results.append({"cve": case["cve_id"], "graphify": use_graphify, "fix_patch": patch, "seconds": seconds, "tokens": tokens, "num_functions": len(functions), "warnings": warnings, "answer": answer})
+    results.append({"cve": case["cve_id"], "graphify": use_graphify, "fix_patch": patch, "seconds": seconds, "tokens": tokens, "num_functions": len(functions), "graph_tokens": graph_tokens, "graph_build_seconds": graph_build_seconds, "warnings": warnings, "answer": answer})
 
     #writes the results after every cve
     with open(output_path, "w") as f:
