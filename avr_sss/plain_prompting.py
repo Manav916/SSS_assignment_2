@@ -43,9 +43,13 @@ File: {path}
 ```"""
 
 GRAPH = """
-Code graph of the repository (callers and callees of the functions above, from Graphify):
+Code graph of the repository, for reference only (callers and callees of the functions above, from Graphify).
+Do not return or change the functions in this graph:
 {context}
+
+Use exactly these function ids in your answer: {ids}
 """
+
 
 #reads the dataset and the batch file
 with open(dataset_path) as f:
@@ -104,7 +108,7 @@ for case in cases:
             graph_json, graph_build_seconds = ensure_graph(case)
             context, graph_tokens, graph_warnings = graph_context(case, graph_json)
             warnings += graph_warnings
-            graph_text = GRAPH.format(context=context)
+            graph_text = GRAPH.format(context=context, ids=", ".join(fn["id"] for fn in functions))
         except Exception as e:
             # if no graph, save the cve with an empty patch instead of running it without the graph
             print(case["cve_id"], "  WARNING: graph build failed:", e)
